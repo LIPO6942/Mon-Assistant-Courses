@@ -81,3 +81,21 @@ export const NutritionalGuideOutputSchema = z.object({
   advice: z.string().describe("Provide detailed, personalized nutritional advice in Markdown format. The advice should be proactive and easy to understand. Structure it with headings, bold text, and lists. Include sections for 'Aliments à privilégier', 'Aliments à limiter/éviter', 'Substitutions saines', 'Associations bénéfiques', and 'Modes de cuisson' where applicable."),
 });
 export type NutritionalGuideOutput = z.infer<typeof NutritionalGuideOutputSchema>;
+
+// Types for Recipe Cultural & Historical Story
+export const RecipeStoryInputSchema = z.object({
+  title: z.string().describe('The name of the dish.'),
+  country: z.string().describe('The country or culinary region of the dish.'),
+  description: z.string().optional().describe('Optional short description of the dish.'),
+  forceRefresh: z.boolean().optional().describe('Bypass server Firestore cache to regenerate a fresh angle.'),
+});
+export type RecipeStoryInput = z.infer<typeof RecipeStoryInputSchema>;
+
+export const RecipeStoryOutputSchema = z.object({
+  eraBadge: z.string().catch('').describe('Short historical period and origin tag, e.g. "XIXe siècle • Naples".'),
+  historicalOrigin: z.string().describe('Historical background, era, and origin of the dish (3-4 clear sentences in French).'),
+  nameOrigin: z.string().optional().describe('Etymology or meaning of the dish name (1-2 sentences in French).'),
+  culturalAnecdote: z.string().describe('Cultural tradition, evolution, or how the dish is enjoyed locally (2-3 sentences in French).'),
+  servingTradition: z.string().optional().describe('Traditional accompaniments, drinks, bread, or local dining ritual when enjoying the dish on site (1-3 sentences in French).'),
+});
+export type RecipeStoryOutput = z.infer<typeof RecipeStoryOutputSchema>;

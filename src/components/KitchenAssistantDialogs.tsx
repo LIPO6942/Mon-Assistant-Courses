@@ -18,6 +18,8 @@ import { Checkbox } from './ui/checkbox';
 import { cn, getProductStatus, openTikTokSearch } from '@/lib/utils';
 import RecipeContent from './RecipeContent';
 import { getRecipeImageUrl } from '@/lib/recipe-images';
+import { CountryInfoGlowButton, RecipeStoryDialog, type StoryTargetRecipe } from './RecipeStoryDialog';
+import { buildStoryCacheKey, useReadRecipeStories } from '@/lib/recipe-story-cache';
 
 interface KitchenAssistantDialogsProps {
   isAddEditDialogOpen: boolean;
@@ -126,6 +128,8 @@ export default function KitchenAssistantDialogs(props: KitchenAssistantDialogsPr
   } = props;
 
   const [isPreviewPhotoOpen, setIsPreviewPhotoOpen] = React.useState(false);
+  const [storyRecipe, setStoryRecipe] = React.useState<StoryTargetRecipe | null>(null);
+  const readStoryKeys = useReadRecipeStories();
 
   const [quantityInput, setQuantityInput] = React.useState('1');
   const [portions, setPortions] = React.useState(viewingRecipe?.targetPortions || viewingRecipe?.portions || viewingUserRecipe?.portions || 2);
@@ -208,9 +212,20 @@ export default function KitchenAssistantDialogs(props: KitchenAssistantDialogsPr
                           </span>
                         )}
                         {'country' in currentRecipe && currentRecipe.country && (
-                          <span className="bg-white/20 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                            {currentRecipe.country}
-                          </span>
+                          <div className="inline-flex items-center gap-1.5">
+                            <span className="bg-white/20 backdrop-blur-md text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                              {currentRecipe.country}
+                            </span>
+                            <CountryInfoGlowButton
+                              isRead={readStoryKeys.has(buildStoryCacheKey(currentRecipe.title, currentRecipe.country))}
+                              onClick={() => setStoryRecipe({
+                                id: 'id' in currentRecipe ? currentRecipe.id : undefined,
+                                title: currentRecipe.title,
+                                country: currentRecipe.country,
+                                description: 'description' in currentRecipe ? currentRecipe.description : undefined,
+                              })}
+                            />
+                          </div>
                         )}
                       </div>
                       <DialogTitle className="text-2xl font-black text-white leading-tight">{currentRecipe.title}</DialogTitle>
@@ -605,6 +620,8 @@ export default function KitchenAssistantDialogs(props: KitchenAssistantDialogsPr
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <RecipeStoryDialog recipe={storyRecipe} onClose={() => setStoryRecipe(null)} />
     </>
   );
 }
